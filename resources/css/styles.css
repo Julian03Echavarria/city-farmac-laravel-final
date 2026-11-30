@@ -6,3 +6,9 @@ body {
 .navbar-collapse.collapse.show {
     visibility: visible !important;
 }
+
+@media (min-width: 992px) {
+    .navbar-expand-lg .navbar-collapse {
+        visibility: visible !important;
+    }
+}
