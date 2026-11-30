@@ -2,3 +2,7 @@ body {
     background-color: #f4f6f8 !important;
 }
 
+.accordion-collapse.collapse.show,
+.navbar-collapse.collapse.show {
+    visibility: visible !important;
+}
