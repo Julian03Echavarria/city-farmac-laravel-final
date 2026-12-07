@@ -10,7 +10,7 @@ class ProductoPublicoController extends Controller
     public function index(Request $request)
     {
         $categoriaFiltro = $request->query('categoria');
-        $subcategoriaFiltro = $request->query('subcategoria'); //test
+        $subcategoriaFiltro = $request->query('subcategoria');
         $marcaFiltro = $request->query('marca');
         $orden = $request->query('orden', 'destacados');
 

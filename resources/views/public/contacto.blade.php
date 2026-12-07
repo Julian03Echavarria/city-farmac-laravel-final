@@ -7,7 +7,15 @@
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted text-center mb-4">Dejanos tu consulta y nos pondremos en contacto a la brevedad.</p>
-
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ route('contacto.store') }}" method="POST">
                         @csrf
                         <div class="mb-3">

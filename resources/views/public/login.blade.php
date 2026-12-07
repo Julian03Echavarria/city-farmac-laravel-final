@@ -7,6 +7,16 @@
                     <h1 class="h4 mb-0"><i class="bi bi-shield-lock me-2"></i>Iniciar Sesión</h1>
                 </div>
                 <div class="card-body p-4">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <form action="{{ route('login.store') }}" method="POST">
                         @csrf
                         <div class="mb-3">

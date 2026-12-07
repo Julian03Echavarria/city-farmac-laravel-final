@@ -7,6 +7,15 @@
                     <h1 class="h4 mb-0"><i class="bi bi-person-plus me-2"></i>Crear Cuenta</h1>
                 </div>
                 <div class="card-body p-4">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ route('registro.store') }}" method="POST">
                         @csrf
                         <div class="mb-3">

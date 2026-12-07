@@ -89,6 +89,15 @@
                     <h2 class="h5 mb-0"><i class="bi bi-pencil-square me-2"></i>Dejá tu opinión</h2>
                 </div>
                 <div class="card-body p-4">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ route('productos.comentarios.store', ['id' => $producto['id']]) }}" method="POST">
                         @csrf
                         <div class="mb-3">
