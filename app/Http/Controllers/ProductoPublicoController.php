@@ -25,8 +25,9 @@ class ProductoPublicoController extends Controller
 
         $productos = CatalogoData::productos()
             ->where('activo', true)
-            ->when($categoriaFiltro, fn ($col) => $col->where('categoria', $categoriaFiltro))
-            ->when($subcategoriaFiltro, fn ($col) => $col->where('subcategoria', $subcategoriaFiltro))
+            ->when($categoriaFiltro && !$subcategoriaFiltro, fn ($col) => $col->where('categoria', $categoriaFiltro))
+            ->when($subcategoriaFiltro, fn ($col) => $col->filter(fn ($prod) => in_array($subcategoriaFiltro, 
+                                                                        (array) ($prod['subcategoria'] ?? []), true)))
             ->when($marcaFiltro, fn ($col) => $col->where('marca', $marcaFiltro));
 
         $productos = match ($orden) {
