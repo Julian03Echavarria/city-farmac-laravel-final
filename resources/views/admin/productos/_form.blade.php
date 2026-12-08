@@ -31,7 +31,7 @@
     </div>
     <div class="col-md-8">
         <label for="prod-imagen" class="form-label fw-semibold">Imagen (archivo en public/img) <span class="text-danger">*</span></label>
-        <input type="text" id="prod-imagen" name="imagen" value="{{ old('imagen', $producto['imagen'] ?? 'crema.webp') }}" class="form-control" required>
+        <input type="file" id="prod-imagen" name="imagen" accept="image/*" class="form-control">
     </div>
     <div class="col-md-4 d-flex align-items-end">
         <div class="form-check mb-2">

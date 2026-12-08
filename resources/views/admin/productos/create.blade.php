@@ -12,7 +12,7 @@
                     </ul>
                 </div>
             @endif
-            <form method="POST" action="{{ route('admin.productos.store') }}">
+            <form method="POST" action="{{ route('admin.productos.store') }}" enctype="multipart/form-data">
                 @csrf
                 @include('admin.productos._form')
                 <div class="mt-4 d-flex gap-2">

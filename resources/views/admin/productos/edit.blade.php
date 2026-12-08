@@ -12,7 +12,7 @@
                     </ul>
                 </div>
             @endif
-            <form method="POST" action="{{ route('admin.productos.update', $producto['id']) }}">
+            <form method="POST" action="{{ route('admin.productos.update', $producto['id']) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('admin.productos._form')

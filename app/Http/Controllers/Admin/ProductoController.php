@@ -54,8 +54,12 @@ class ProductoController extends Controller
             'categoria' => ['required', 'string', 'max:100'],
             'marca' => ['required', 'string', 'max:100'],
             'modelo' => ['required', 'string', 'max:100'],
-            'imagen' => ['required', 'string', 'max:150'],
+            'imagen' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('imagen')) {
+            $archivo = $request->file('imagen');
+        }
 
         return redirect()->route('admin.productos.index')
             ->with('success', 'Producto creado correctamente (simulación sin base de datos).');
@@ -93,8 +97,12 @@ class ProductoController extends Controller
             'categoria' => ['required', 'string', 'max:100'],
             'marca' => ['required', 'string', 'max:100'],
             'modelo' => ['required', 'string', 'max:100'],
-            'imagen' => ['required', 'string', 'max:150'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('imagen')) {
+            $archivo = $request->file('imagen');
+        }
 
         return redirect()->route('admin.productos.index')
             ->with('success', "Producto #{$id} actualizado correctamente (simulación sin base de datos).");
