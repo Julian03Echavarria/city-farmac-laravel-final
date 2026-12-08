@@ -30,6 +30,13 @@ class ProductoPublicoController extends Controller
                                                                         (array) ($prod['subcategoria'] ?? []), true)))
             ->when($marcaFiltro, fn ($col) => $col->where('marca', $marcaFiltro));
 
+        $productos = $productos->map(function ($prod) {
+            $aprobados = collect($prod['comentarios'] ?? [])->where('aprobado', true);
+            $promedio = $aprobados->count() > 0 ? round($aprobados->avg('puntaje'), 1) : 0;
+            $prod['promedio'] = $promedio;
+            return $prod;
+        });
+ 
         $productos = match ($orden) {
             'ranqueados' => $productos->sortByDesc(function ($prod) {
                 $aprobados = collect($prod['comentarios'] ?? [])->where('aprobado', true);
