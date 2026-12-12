@@ -54,9 +54,9 @@
                                                 <i class="bi bi-check-lg"></i>
                                             </button>
                                         </form>
-                                        <form action="{{ route('admin.comentarios.destroy', $com['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.comentarios.estado', $com['id']) }}" method="POST" class="d-inline">
                                             @csrf
-                                            @method('DELETE')
+                                            @method('PATCH')
                                             <button type="submit" class="btn btn-outline-danger btn-sm" title="Desaprobar">
                                                 <i class="bi bi-x-lg"></i>
                                             </button>

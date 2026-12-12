@@ -51,9 +51,9 @@
                                         <a href="{{ route('admin.categorias.edit', $cat['id']) }}" class="btn btn-outline-primary" title="Modificar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form action="{{ route('admin.categorias.destroy', $cat['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.categorias.estado', $cat['id']) }}" method="POST" class="d-inline">
                                             @csrf
-                                            @method('DELETE')
+                                            @method('PATCH')
                                             <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar">
                                                 <i class="bi bi-toggle-on"></i>
                                             </button>

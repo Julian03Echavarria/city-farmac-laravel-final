@@ -3,6 +3,9 @@
     <div class="col-md-6">
         <label for="cat-nombre" class="form-label fw-semibold">Nombre <span class="text-danger">*</span></label>
         <input type="text" id="cat-nombre" name="nombre" value="{{ old('nombre', $categoria['nombre'] ?? '') }}" class="form-control" required>
+         @error('nombre') 
+         <small class="text-danger">{{ $message }}</small>
+         @enderror
     </div>
     <div class="col-md-6">
         <label for="cat-padre" class="form-label fw-semibold">Categoría padre (opcional)</label>
@@ -14,5 +17,8 @@
                 </option>
             @endforeach
         </select>
+         @error('padre_id') 
+         <small class="text-danger">{{ $message }}</small>
+         @enderror
     </div>
 </div>

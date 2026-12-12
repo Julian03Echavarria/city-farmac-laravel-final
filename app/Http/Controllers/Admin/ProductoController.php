@@ -112,4 +112,9 @@ class ProductoController extends Controller
     {
         return back()->with('success', "Estado/eliminación del producto #{$id} simulada correctamente.");
     }
+
+    //public function cambiarEstado(Producto $producto){
+        
+        
+    //}
 }

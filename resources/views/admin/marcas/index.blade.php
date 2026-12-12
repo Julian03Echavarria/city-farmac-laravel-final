@@ -32,9 +32,9 @@
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
                                         <a href="{{ route('admin.marcas.edit', $marca['id']) }}" class="btn btn-outline-primary" title="Modificar"><i class="bi bi-pencil"></i></a>
-                                        <form action="{{ route('admin.marcas.destroy', $marca['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.marcas.estado', $marca['id']) }}" method="POST" class="d-inline">
                                             @csrf
-                                            @method('DELETE')
+                                            @method('PATCH')
                                             <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar"><i class="bi bi-toggle-on"></i></button>
                                         </form>
                                     </div>

@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductoPublicoController;
 use App\Http\Controllers\PublicoController;
 use Illuminate\Support\Facades\Route;
 
+
 Route::get('/', [PublicoController::class, 'index'])->name('home');
 
 Route::get('/productos', [ProductoPublicoController::class, 'index'])->name('productos.index');
@@ -33,11 +34,18 @@ use App\Http\Controllers\Admin\UsuarioController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/productos/{producto}/activo', [ProductoController::class, 'cambiarEstado'])->name('productos.estado');
+    Route::patch('/categorias/{categoria}/activo', [CategoriaController::class, 'cambiarEstado'])->name('categorias.estado');
+    Route::patch('/marcas/{marca}/activo', [MarcaController::class, 'cambiarEstado'])->name('marcas.estado');
+    Route::patch('/comentarios/{comentario}/activo', [ComentarioController::class, 'cambiarEstado'])->name('comentarios.estado');
+    Route::patch('/usuarios/{id}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
+    Route::patch('/perfiles/{id}/activo', [PerfilController::class, 'cambiarEstado'])->name('perfiles.estado');
 
-    Route::resource('productos', ProductoController::class);
-    Route::resource('categorias', CategoriaController::class);
-    Route::resource('marcas', MarcaController::class);
-    Route::resource('comentarios', ComentarioController::class);
-    Route::resource('usuarios', UsuarioController::class);
-    Route::resource('perfiles', PerfilController::class);
+
+    Route::resource('productos', ProductoController::class)->except(['destroy']);
+    Route::resource('categorias', CategoriaController::class)->except(['destroy']);
+    Route::resource('marcas', MarcaController::class)->except(['destroy']);
+    Route::resource('comentarios', ComentarioController::class)->except(['destroy']);
+    Route::resource('usuarios', UsuarioController::class)->except(['destroy']);
+    Route::resource('perfiles', PerfilController::class)->except(['destroy']);
 });
