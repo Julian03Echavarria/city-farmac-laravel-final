@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Producto extends Model
+{
+    protected $fillable = ['nombre', 'descripcion', 'modelo', 'precio', 'imagen', 'destacado', 'activo', 'categoria_id', 'marca_id'];  
+    protected $casts = [
+        'precio' => 'decimal:2',
+        'destacado' => 'boolean',
+        'activo' => 'boolean',
+    ];
+
+    public function categoria()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function marca()
+    {
+        return $this->belongsTo(Marca::class, 'marca_id');
+    }
+}
