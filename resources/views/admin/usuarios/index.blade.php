@@ -24,14 +24,18 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($usuarios as $usr)
+                        @forelse ($usuarios as $usr)
                             <tr>
-                                <td class="ps-3 fw-bold">#{{ $usr['id'] }}</td>
-                                <td class="fw-semibold">{{ $usr['nombre'] }}</td>
-                                <td class="text-muted">{{ $usr['email'] }}</td>
-                                <td><span class="badge bg-secondary">{{ $usr['perfil'] }}</span></td>
+                                <td class="ps-3 fw-bold">#{{ $usr->id }}</td>
+                                <td class="fw-semibold">{{ $usr->name }}</td>
+                                <td class="text-muted">{{ $usr->email }}</td>
                                 <td>
-                                    @if ($usr['estado'] === 'Activo')
+                                    <span class="badge bg-secondary">
+                                        {{ $usr->perfil?->nombre ?? 'Sin perfil' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if ($usr->activo)
                                         <span class="badge bg-success">Activo</span>
                                     @else
                                         <span class="badge bg-danger">Inactivo</span>
@@ -39,16 +43,30 @@
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('admin.usuarios.edit', $usr['id']) }}" class="btn btn-outline-primary" title="Modificar"><i class="bi bi-pencil"></i></a>
-                                        <form action="{{ route('admin.usuarios.destroy', $usr['id']) }}" method="POST" class="d-inline">
+                                        <a href="{{ route('admin.usuarios.edit', $usr->id) }}"
+                                           class="btn btn-outline-primary"
+                                           title="Modificar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form action="{{ route('admin.usuarios.estado', $usr->id) }}"
+                                              method="POST"
+                                              class="d-inline">
                                             @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar"><i class="bi bi-toggle-on"></i></button>
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="btn btn-outline-warning btn-sm"
+                                                    title="Activar / Inactivar">
+                                                <i class="bi {{ $usr->activo ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No hay usuarios registrados.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

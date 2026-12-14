@@ -32,20 +32,38 @@ use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Admin\ProductoController;
 use App\Http\Controllers\Admin\UsuarioController;
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::patch('/productos/{producto}/activo', [ProductoController::class, 'cambiarEstado'])->name('productos.estado');
-    Route::patch('/categorias/{categoria}/estado', [CategoriaController::class, 'cambiarEstado'])->name('categorias.estado');
-    Route::patch('/marcas/{marca}/activo', [MarcaController::class, 'cambiarEstado'])->name('marcas.estado');
-    Route::patch('/comentarios/{comentario}/activo', [ComentarioController::class, 'cambiarEstado'])->name('comentarios.estado');
-    Route::patch('/usuarios/{id}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
-    Route::patch('/perfiles/{id}/activo', [PerfilController::class, 'cambiarEstado'])->name('perfiles.estado');
+Route::post('/logout', [AuthSimuladoController::class, 'logout'])->name('logout');
 
+Route::prefix('admin')->name('admin.')->middleware('admin.acceso')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->middleware('admin.acceso:dashboard')->name('dashboard');
 
-    Route::resource('productos', ProductoController::class)->except(['destroy']);
-    Route::resource('categorias', CategoriaController::class)->except(['destroy']);
-    Route::resource('marcas', MarcaController::class)->except(['destroy']);
-    Route::resource('comentarios', ComentarioController::class)->except(['destroy']);
-    Route::resource('usuarios', UsuarioController::class)->except(['destroy']);
-    Route::resource('perfiles', PerfilController::class)->except(['destroy']);
+    Route::middleware('admin.acceso:productos')->group(function () {
+        Route::patch('/productos/{producto}/activo', [ProductoController::class, 'cambiarEstado'])->name('productos.estado');
+        Route::resource('productos', ProductoController::class)->except(['destroy']);
+    });
+
+    Route::middleware('admin.acceso:categorias')->group(function () {
+        Route::patch('/categorias/{categoria}/estado', [CategoriaController::class, 'cambiarEstado'])->name('categorias.estado');
+        Route::resource('categorias', CategoriaController::class)->except(['destroy']);
+    });
+
+    Route::middleware('admin.acceso:marcas')->group(function () {
+        Route::patch('/marcas/{marca}/activo', [MarcaController::class, 'cambiarEstado'])->name('marcas.estado');
+        Route::resource('marcas', MarcaController::class)->except(['destroy']);
+    });
+
+    Route::middleware('admin.acceso:comentarios')->group(function () {
+        Route::patch('/comentarios/{comentario}/activo', [ComentarioController::class, 'cambiarEstado'])->name('comentarios.estado');
+        Route::resource('comentarios', ComentarioController::class)->except(['destroy']);
+    });
+
+    Route::middleware('admin.acceso:usuarios')->group(function () {
+        Route::patch('/usuarios/{id}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
+        Route::resource('usuarios', UsuarioController::class)->except(['destroy']);
+    });
+
+    Route::middleware('admin.acceso:perfiles')->group(function () {
+        Route::patch('/perfiles/{id}/activo', [PerfilController::class, 'cambiarEstado'])->name('perfiles.estado');
+        Route::resource('perfiles', PerfilController::class)->except(['destroy']);
+    });
 });

@@ -17,28 +17,55 @@
                         <tr>
                             <th scope="col" class="ps-3">ID</th>
                             <th scope="col">Nombre del Perfil</th>
-                            <th scope="col">Descripción de Permisos</th>
+                            <th scope="col">Secciones Habilitadas</th>
+                            <th scope="col">Estado</th>
                             <th scope="col" class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($perfiles as $perf)
+                        @forelse ($perfiles as $perf)
+                            @php
+                                $secciones = is_array($perf->secciones) ? $perf->secciones : [];
+                            @endphp
                             <tr>
-                                <td class="ps-3 fw-bold">#{{ $perf['id'] }}</td>
-                                <td class="fw-semibold text-dark">{{ $perf['nombre'] }}</td>
-                                <td class="text-muted"><small>{{ $perf['permisos'] ?? '' }}</small></td>
+                                <td class="ps-3 fw-bold">#{{ $perf->id }}</td>
+                                <td class="fw-semibold text-dark">{{ $perf->nombre }}</td>
+                                <td class="text-muted">
+                                    <small>{{ count($secciones) > 0 ? implode(', ', $secciones) : 'Ninguna' }}</small>
+                                </td>
+                                <td>
+                                    @if ($perf->activo)
+                                        <span class="badge bg-success">Activo</span>
+                                    @else
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    @endif
+                                </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('admin.perfiles.edit', $perf['id']) }}" class="btn btn-outline-primary" title="Modificar"><i class="bi bi-pencil"></i></a>
-                                        <form action="{{ route('admin.perfiles.destroy', $perf['id']) }}" method="POST" class="d-inline">
+                                        <a href="{{ route('admin.perfiles.edit', $perf->id) }}"
+                                           class="btn btn-outline-primary"
+                                           title="Modificar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form action="{{ route('admin.perfiles.estado', $perf->id) }}"
+                                              method="POST"
+                                              class="d-inline">
                                             @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar"><i class="bi bi-toggle-on"></i></button>
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="btn btn-outline-warning btn-sm"
+                                                    title="Activar / Inactivar">
+                                                <i class="bi {{ $perf->activo ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No hay perfiles registrados.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

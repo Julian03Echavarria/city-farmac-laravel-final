@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\CatalogoData;
+use App\Models\Perfil;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class PerfilController extends Controller
 {
@@ -20,7 +22,7 @@ class PerfilController extends Controller
 
     public function index()
     {
-        $perfiles = CatalogoData::perfiles()->values();
+        $perfiles = Perfil::withCount('usuarios')->orderBy('nombre')->get();
         return view('admin.perfiles.index', compact('perfiles'));
     }
 
@@ -34,13 +36,20 @@ class PerfilController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre' => ['required', 'string', 'max:100'],
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:100', 'unique:perfiles,nombre'],
             'secciones' => ['nullable', 'array'],
+            'activo' => ['nullable', 'boolean'],
+        ]);
+
+        Perfil::create([
+            'nombre' => $datos['nombre'],
+            'secciones' => $datos['secciones'] ?? [],
+            'activo' => $request->boolean('activo', true),
         ]);
 
         return redirect()->route('admin.perfiles.index')
-            ->with('success', 'Perfil guardado correctamente (simulación sin base de datos).');
+            ->with('success', 'Perfil guardado correctamente.');
     }
 
     public function show(int $id)
@@ -50,11 +59,7 @@ class PerfilController extends Controller
 
     public function edit(int $id)
     {
-        $perfil = CatalogoData::perfiles()->firstWhere('id', $id);
-        if (! $perfil) {
-            abort(404);
-        }
-
+        $perfil = Perfil::findOrFail($id);
         $seccionesPanel = $this->seccionesPanel;
 
         return view('admin.perfiles.edit', compact('perfil', 'seccionesPanel'));
@@ -62,17 +67,36 @@ class PerfilController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $request->validate([
-            'nombre' => ['required', 'string', 'max:100'],
+        $perfil = Perfil::findOrFail($id);
+
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:100', Rule::unique('perfiles', 'nombre')->ignore($perfil->id)],
             'secciones' => ['nullable', 'array'],
+            'activo' => ['nullable', 'boolean'],
+        ]);
+
+        $perfil->update([
+            'nombre' => $datos['nombre'],
+            'secciones' => $datos['secciones'] ?? [],
+            'activo' => $request->boolean('activo', true),
         ]);
 
         return redirect()->route('admin.perfiles.index')
-            ->with('success', "Perfil #{$id} actualizado correctamente (simulación sin base de datos).");
+            ->with('success', "Perfil #{$id} actualizado correctamente.");
     }
 
-    public function destroy(int $id)
+    public function cambiarEstado(int $id)
     {
-        return back()->with('success', "Estado del perfil #{$id} actualizado (simulación sin base de datos).");
+        $usuarioActual = Auth::user();
+
+        if ($id === (int) $usuarioActual?->perfil_id) {
+            return back()->withErrors(['perfil' => 'No podés desactivar el perfil que estás usando actualmente.']);
+        }
+
+        $perfil = Perfil::findOrFail($id);
+        $perfil->activo = !$perfil->activo;
+        $perfil->save();
+
+        return back()->with('success', "Estado del perfil #{$id} actualizado.");
     }
 }
