@@ -13,10 +13,10 @@ class CategoriaController extends Controller
     {
         $padreId = $request->query('padre_id');
         
-        $padres = Categoria::whereNull('categoria_padre_id')->orderBy('nombre')->get();
-
+        $padres = Categoria::whereNull('categoria_padre_id')->orderBy('nombre')->withCount('productos')->get();
+    
         $categorias = ($padreId !== null && $padreId !== '')
-            ? Categoria::where('categoria_padre_id', (int) $padreId)->orderBy('nombre')->get()
+            ? Categoria::where('categoria_padre_id', (int) $padreId)->orderBy('nombre')->withCount('productos')->get()
             : $padres;
 
         $categoriaPadre = ($padreId !== null && $padreId !== '') ? Categoria::find((int) $padreId) : null;

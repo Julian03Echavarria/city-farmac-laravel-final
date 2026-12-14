@@ -11,28 +11,36 @@
 
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body">
-            <form method="GET" action="{{ route('admin.productos.index') }}" class="row g-3 align-items-end">
+            <form action="{{ route('admin.productos.index') }}" method="GET" class="row g-3 align-items-end">
                 <div class="col-md-4">
-                    <label for="filtro-cat-admin" class="form-label small fw-semibold">Categoría</label>
-                    <select id="filtro-cat-admin" name="categoria" class="form-select form-select-sm">
+                    <label for="categoria" class="form-label fw-semibold">Categoría</label>
+                    <select name="categoria" id="categoria" class="form-select">
                         <option value="">Todas las categorías</option>
                         @foreach ($categorias as $cat)
-                            <option value="{{ $cat['nombre'] }}" @selected($categoriaFiltro === $cat['nombre'])>{{ $cat['nombre'] }}</option>
+                            <option value="{{ $cat->id }}" @selected((string) $categoriaFiltro === (string) $cat->id)>
+                                {{ $cat->nombre }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label for="filtro-subcat-admin" class="form-label small fw-semibold">Subcategoría</label>
-                    <select id="filtro-subcat-admin" name="subcategoria" class="form-select form-select-sm">
+                    <label for="subcategoria" class="form-label fw-semibold">Subcategoría</label>
+                    <select name="subcategoria" id="subcategoria" class="form-select">
                         <option value="">Todas las subcategorías</option>
                         @foreach ($subcategorias as $sub)
-                            <option value="{{ $sub }}" @selected($subcategoriaFiltro === $sub)>{{ $sub }}</option>
+                            <option value="{{ $sub->id }}" @selected((string) $subcategoriaFiltro === (string) $sub->id)>
+                                {{ $sub->nombre }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
-                    <a href="{{ route('admin.productos.index') }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>Filtrar
+                    </button>
+                    <a href="{{ route('admin.productos.index') }}" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
                 </div>
             </form>
         </div>
@@ -47,36 +55,71 @@
                             <th scope="col" class="ps-3">ID</th>
                             <th scope="col">Imagen</th>
                             <th scope="col">Nombre</th>
+                            <th scope="col">Categoría</th>
                             <th scope="col">Marca</th>
                             <th scope="col">Modelo</th>
                             <th scope="col">Precio</th>
+                            <th scope="col">Estado</th>
                             <th scope="col" class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($productos as $prod)
                             <tr>
-                                <td class="ps-3 fw-bold">#{{ $prod['id'] }}</td>
+                                <td class="ps-3 fw-bold">#{{ $prod->id }}</td>
                                 <td>
-                                    <img src="{{ asset('storage/' . $prod->imagen) }}" alt="{{ $prod->nombre }}" class="rounded" style="width: 48px; height: 48px; object-fit: contain;">
+                                    @if ($prod->imagen)
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($prod->imagen) }}"
+                                             alt="{{ $prod->nombre }}"
+                                             class="rounded border object-fit-cover"
+                                             style="width: 44px; height: 44px;">
+                                    @else
+                                        <span class="badge bg-light text-muted border">Sin img</span>
+                                    @endif
                                 </td>
-                                <td class="fw-semibold">{{ $prod['nombre'] }}</td>
-                                <td><span class="badge bg-light text-dark border">{{ $prod->marca?->nombre ?? 'Sin marca' }}</span></td>
-                                <td><small class="text-muted">{{ $prod['modelo'] ?? 'N/A' }}</small></td>
-                                <td class="fw-bold text-success">${{ number_format((float) $prod['precio'], 2, ',', '.') }}</td>
+                                <td class="fw-semibold">{{ $prod->nombre }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ $prod->categoria?->nombre ?? '—' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ $prod->marca?->nombre ?? '—' }}
+                                    </span>
+                                </td>
+                                <td class="text-muted">{{ $prod->modelo }}</td>
+                                <td class="fw-bold text-success">
+                                    ${{ number_format((float) $prod->precio, 2, ',', '.') }}
+                                </td>
+                                <td>
+                                    @if ($prod->activo)
+                                        <span class="badge bg-success">Activo</span>
+                                    @else
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    @endif
+                                </td>
                                 <td class="text-end pe-3">
-                                    <div class="btn-group btn-group-sm" role="group">
-                                        <a href="{{ route('admin.productos.show', $prod['id']) }}" class="btn btn-outline-secondary" title="Ver comentarios">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ route('admin.comentarios.index', ['producto_id' => $prod->id]) }}"
+                                           class="btn btn-outline-secondary"
+                                           title="Ver comentarios">
                                             <i class="bi bi-chat-dots"></i>
                                         </a>
-                                        <a href="{{ route('admin.productos.edit', $prod['id']) }}" class="btn btn-outline-primary" title="Modificar">
+                                        <a href="{{ route('admin.productos.edit', $prod->id) }}"
+                                           class="btn btn-outline-primary"
+                                           title="Modificar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form action="{{ route('admin.productos.estado', $prod['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.productos.estado', $prod->id) }}"
+                                              method="POST"
+                                              class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar">
-                                                <i class="bi bi-toggle-on"></i>
+                                            <button type="submit"
+                                                    class="btn btn-outline-warning btn-sm"
+                                                    title="Activar / Inactivar">
+                                                <i class="bi {{ $prod->activo ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -84,7 +127,9 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">No hay productos para mostrar.</td>
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    No hay productos para mostrar.
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

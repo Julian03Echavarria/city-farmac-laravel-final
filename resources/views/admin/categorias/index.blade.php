@@ -31,6 +31,7 @@
                             <th scope="col">Nombre</th>
                             <th scope="col">Descripción</th>
                             <th scope="col">Cant. Productos</th>
+                            <th scope="col">Estado</th>
                             <th scope="col" class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
@@ -41,21 +42,28 @@
                                 <td class="fw-semibold">{{ $cat['nombre'] }}</td>
                                 <td class="text-muted"><small>{{ $cat['descripcion'] ?? '' }}</small></td>
                                 <td><span class="badge bg-info text-dark">{{ $cat['productos_count'] ?? 0 }} productos</span></td>
+                                <td>
+                                    @if ($cat->activo)
+                                        <span class="badge bg-success">Activo</span>
+                                    @else
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    @endif
+                                </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        @if (is_null($cat['padre_id'] ?? null))
-                                            <a href="{{ route('admin.categorias.index', ['padre_id' => $cat['id']]) }}" class="btn btn-outline-info" title="Ver subcategorías">
+                                        @if (is_null($cat->categoria_padre_id))
+                                            <a href="{{ route('admin.categorias.index', ['padre_id' => $cat->id]) }}" class="btn btn-outline-info" title="Ver subcategorías">
                                                 <i class="bi bi-diagram-3"></i>
                                             </a>
                                         @endif
-                                        <a href="{{ route('admin.categorias.edit', $cat['id']) }}" class="btn btn-outline-primary" title="Modificar">
+                                        <a href="{{ route('admin.categorias.edit', $cat->id) }}" class="btn btn-outline-primary" title="Modificar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form action="{{ route('admin.categorias.estado', $cat['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.categorias.estado', $cat->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar">
-                                                <i class="bi bi-toggle-on"></i>
+                                                <i class="bi {{ $cat->activo ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -63,7 +71,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">No hay categorías para mostrar.</td>
+                                <td colspan="6" class="text-center py-4 text-muted">No hay categorías para mostrar.</td>
                             </tr>
                         @endforelse
                     </tbody>

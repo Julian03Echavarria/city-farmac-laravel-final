@@ -45,6 +45,11 @@ class ProductoController extends Controller
 
     public function store(Request $request)
     {
+
+        if ($request->has('precio')){
+            $request->merge(['precio' => str_replace(',', '.', $request->input('precio'))]);
+        }
+
         $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['required', 'string', 'max:1500'],
@@ -96,6 +101,10 @@ class ProductoController extends Controller
     public function update(Request $request, int $id)
     {
         $producto = Producto::findOrFail($id);
+
+          if ($request->has('precio')){
+            $request->merge(['precio' => str_replace(',', '.', $request->input('precio'))]);
+            }
 
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],

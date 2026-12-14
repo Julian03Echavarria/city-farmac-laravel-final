@@ -35,7 +35,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::patch('/productos/{producto}/activo', [ProductoController::class, 'cambiarEstado'])->name('productos.estado');
-    Route::patch('/categorias/{categoria}/activo', [CategoriaController::class, 'cambiarEstado'])->name('categorias.estado');
+    Route::patch('/categorias/{categoria}/estado', [CategoriaController::class, 'cambiarEstado'])->name('categorias.estado');
     Route::patch('/marcas/{marca}/activo', [MarcaController::class, 'cambiarEstado'])->name('marcas.estado');
     Route::patch('/comentarios/{comentario}/activo', [ComentarioController::class, 'cambiarEstado'])->name('comentarios.estado');
     Route::patch('/usuarios/{id}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');

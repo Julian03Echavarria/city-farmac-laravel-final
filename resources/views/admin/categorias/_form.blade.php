@@ -9,15 +9,15 @@
     </div>
     <div class="col-md-6">
         <label for="cat-padre" class="form-label fw-semibold">Categoría padre (opcional)</label>
-        <select id="cat-padre" name="padre_id" class="form-select">
+        <select id="cat-padre" name="categoria_padre_id" class="form-select">
             <option value="">Ninguna (Categoría principal)</option>
             @foreach ($padres as $padre)
-                <option value="{{ $padre['id'] }}" @selected((string) old('padre_id', $categoria['padre_id'] ?? '') === (string) $padre['id'])>
+                <option value="{{ $padre['id'] }}" @selected((string) old('categoria_padre_id', $categoria['categoria_padre_id'] ?? '') === (string) $padre['id'])>
                     {{ $padre['nombre'] }}
                 </option>
             @endforeach
         </select>
-         @error('padre_id') 
+         @error('categoria_padre_id') 
          <small class="text-danger">{{ $message }}</small>
          @enderror
     </div>
