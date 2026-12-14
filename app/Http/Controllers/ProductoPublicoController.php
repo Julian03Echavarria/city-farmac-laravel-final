@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\CatalogoData;
+use App\Models\Categoria;
+use App\Models\Comentario;
+use App\Models\Marca;
+use App\Models\Producto;
 use Illuminate\Http\Request;
 
 class ProductoPublicoController extends Controller
@@ -14,34 +17,36 @@ class ProductoPublicoController extends Controller
         $marcaFiltro = $request->query('marca');
         $orden = $request->query('orden', 'destacados');
 
-        $categoriasPrincipales = CatalogoData::categorias()
+        $categoriasPrincipales = Categoria::with('subcategorias')
             ->where('activo', true)
-            ->whereNull('padre_id')
-            ->values();
+            ->whereNull('categoria_padre_id')
+            ->orderBy('nombre')
+            ->get();
 
-        $marcas = CatalogoData::marcas()
-            ->where('activo', true)
-            ->values();
+        $marcas = Marca::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
 
-        $productos = CatalogoData::productos()
+        $productos = Producto::with(['categoria', 'marca', 'comentarios'])
             ->where('activo', true)
-            ->when($categoriaFiltro && !$subcategoriaFiltro, fn ($col) => $col->where('categoria', $categoriaFiltro))
-            ->when($subcategoriaFiltro, fn ($col) => $col->filter(fn ($prod) => in_array($subcategoriaFiltro, 
-                                                                        (array) ($prod['subcategoria'] ?? []), true)))
-            ->when($marcaFiltro, fn ($col) => $col->where('marca', $marcaFiltro));
+            ->when($categoriaFiltro && !$subcategoriaFiltro, function ($query) use ($categoriaFiltro) {
+                $idsCategorias = Categoria::where('id', $categoriaFiltro)
+                    ->orWhere('categoria_padre_id', $categoriaFiltro)
+                    ->pluck('id');
+                $query->whereIn('categoria_id', $idsCategorias);
+            })
+            ->when($subcategoriaFiltro, fn ($query) => $query->where('categoria_id', $subcategoriaFiltro))
+            ->when($marcaFiltro, fn ($query) => $query->where('marca_id', $marcaFiltro))
+            ->get();
 
         $productos = $productos->map(function ($prod) {
-            $aprobados = collect($prod['comentarios'] ?? [])->where('aprobado', true);
-            $promedio = $aprobados->count() > 0 ? round($aprobados->avg('puntaje'), 1) : 0;
-            $prod['promedio'] = $promedio;
+            $aprobados = $prod->comentarios->where('aprobado', true);
+            $prod->promedio = $aprobados->count() > 0 ? round($aprobados->avg('puntaje'), 1) : 0;
             return $prod;
         });
- 
+
         $productos = match ($orden) {
-            'ranqueados' => $productos->sortByDesc(function ($prod) {
-                $aprobados = collect($prod['comentarios'] ?? [])->where('aprobado', true);
-                return $aprobados->count() > 0 ? $aprobados->avg('puntaje') : 0;
-            })->values(),
+            'ranqueados' => $productos->sortByDesc('promedio')->values(),
             'az' => $productos->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE)->values(),
             'za' => $productos->sortByDesc('nombre', SORT_NATURAL | SORT_FLAG_CASE)->values(),
             default => $productos->sortByDesc('destacado')->values(),
@@ -60,16 +65,13 @@ class ProductoPublicoController extends Controller
 
     public function show(int $id)
     {
-        $producto = CatalogoData::productos()
+        $producto = Producto::with(['categoria', 'marca', 'comentarios'])
             ->where('activo', true)
-            ->firstWhere('id', $id);
+            ->findOrFail($id);
 
-        if (! $producto) {
-            abort(404);
-        }
-
-        $comentariosAprobados = collect($producto['comentarios'] ?? [])
+        $comentariosAprobados = $producto->comentarios
             ->where('aprobado', true)
+            ->sortByDesc('id')
             ->values();
 
         $promedio = $comentariosAprobados->count() > 0
@@ -81,17 +83,22 @@ class ProductoPublicoController extends Controller
 
     public function storeComentario(Request $request, int $id)
     {
-        $producto = CatalogoData::productos()->firstWhere('id', $id);
-        if (! $producto) {
-            abort(404);
-        }
+        $producto = Producto::where('activo', true)->findOrFail($id);
 
-        $request->validate([
+        $datos = $request->validate([
             'email' => ['required', 'email', 'max:150'],
             'comentario' => ['required', 'string', 'max:1000'],
             'puntaje' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
-        return back()->with('success', 'Comentario enviado para revisión (simulación sin base de datos).');
+        Comentario::create([
+            'producto_id' => $producto->id,
+            'email' => $datos['email'],
+            'comentario' => $datos['comentario'],
+            'puntaje' => $datos['puntaje'],
+            'aprobado' => false,
+        ]);
+
+        return back()->with('success', 'Comentario enviado correctamente. Quedará visible una vez aprobado.');
     }
 }

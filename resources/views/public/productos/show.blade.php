@@ -1,9 +1,17 @@
-<x-layouts.public :title="$producto['nombre'] . ' - City Farmac'">
+@php
+    $imagenUrl = $producto->imagen
+        ? (\Illuminate\Support\Str::startsWith($producto->imagen, 'productos/')
+            ? \Illuminate\Support\Facades\Storage::url($producto->imagen)
+            : asset('img/' . $producto->imagen))
+        : asset('img/placeholder.png');
+@endphp
+
+<x-layouts.public :title="$producto->nombre . ' - City Farmac'">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-success text-decoration-none">Inicio</a></li>
             <li class="breadcrumb-item"><a href="{{ route('productos.index') }}" class="text-success text-decoration-none">Productos</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $producto['nombre'] }}</li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $producto->nombre }}</li>
         </ol>
     </nav>
 
@@ -12,32 +20,32 @@
         <div class="card-body p-4">
             <div class="row align-items-center">
                 <div class="col-md-5 text-center mb-4 mb-md-0">
-                    <img src="{{ asset('img/' . $producto['imagen']) }}"
+                    <img src="{{ $imagenUrl }}"
                          class="img-fluid rounded shadow-sm"
-                         alt="{{ $producto['nombre'] }}"
+                         alt="{{ $producto->nombre }}"
                          style="max-height: 350px; object-fit: contain;">
                 </div>
 
                 <div class="col-md-7">
-                    <span class="badge bg-secondary text-uppercase mb-2">{{ $producto['marca'] }}</span>
-                    <h1 class="h2 fw-bold mb-2">{{ $producto['nombre'] }}</h1>
+                    <span class="badge bg-secondary text-uppercase mb-2">{{ $producto->marca?->nombre ?? 'Sin marca' }}</span>
+                    <h1 class="h2 fw-bold mb-2">{{ $producto->nombre }}</h1>
 
                     <div class="mb-3">
                         <x-rating :score="$promedio" />
-                        <span class="text-muted ms-2 small">(de 5 estrellas)</span>
+                        <span class="text-muted ms-2 small">({{ number_format($promedio, 1) }} de 5 estrellas)</span>
                     </div>
 
                     <p class="text-success fw-bold display-6 mb-3">
-                        ${{ number_format((float) $producto['precio'], 2, ',', '.') }}
+                        ${{ number_format((float) $producto->precio, 2, ',', '.') }}
                     </p>
 
                     <p class="text-muted mb-3">
-                        Modelo: <strong>{{ $producto['modelo'] }}</strong><br>
-                        Categoría: <strong>{{ $producto['categoria'] }}</strong><br>
+                        Modelo: <strong>{{ $producto->modelo }}</strong><br>
+                        Categoría: <strong>{{ $producto->categoria?->nombre ?? 'Sin categoría' }}</strong><br>
                         Disponibilidad: <span class="badge bg-success">En Stock</span>
                     </p>
 
-                    <p class="mb-4">{{ $producto['descripcion'] }}</p>
+                    <p class="mb-4">{{ $producto->descripcion }}</p>
 
                     <div class="d-grid gap-2 d-md-flex justify-content-md-start">
                         <a href="{{ route('contacto') }}" class="btn btn-success btn-lg px-4 me-md-2">
@@ -53,7 +61,6 @@
     </article>
 
     <div class="row">
-
         <!-- COMENTARIOS -->
         <section class="col-lg-7 mb-4" aria-label="Opiniones de clientes">
             <h2 class="h4 fw-bold mb-4"><i class="bi bi-chat-left-text me-2"></i>Opiniones de clientes</h2>
@@ -64,13 +71,15 @@
                         <div class="card shadow-sm border-0 bg-light">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h3 class="h6 fw-bold mb-0">{{ $comentario['usuario'] }}</h3>
-                                    <small class="text-muted">{{ $comentario['fecha'] ?? 'Reciente' }}</small>
+                                    <h3 class="h6 fw-bold mb-0">{{ $comentario->email }}</h3>
+                                    <small class="text-muted">
+                                        {{ $comentario->created_at ? $comentario->created_at->format('d/m/Y') : 'Reciente' }}
+                                    </small>
                                 </div>
                                 <div class="mb-2">
-                                    <x-rating :score="$comentario['puntaje']" />
+                                    <x-rating :score="$comentario->puntaje" />
                                 </div>
-                                <p class="card-text text-secondary mb-0">{{ $comentario['mensaje'] }}</p>
+                                <p class="card-text text-secondary mb-0">{{ $comentario->comentario }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -82,7 +91,7 @@
             @endif
         </section>
 
-        <!-- FORMULARIO-->
+        <!-- FORMULARIO -->
         <section class="col-lg-5" aria-label="Dejar opinión">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-success text-white">
@@ -98,7 +107,7 @@
                             </ul>
                         </div>
                     @endif
-                    <form action="{{ route('productos.comentarios.store', ['id' => $producto['id']]) }}" method="POST">
+                    <form action="{{ route('productos.comentarios.store', ['id' => $producto->id]) }}" method="POST">
                         @csrf
                         <div class="mb-3">
                             <label for="email_comentario" class="form-label fw-semibold">Correo Electrónico <span class="text-danger">*</span></label>

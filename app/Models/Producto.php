@@ -22,4 +22,9 @@ class Producto extends Model
     {
         return $this->belongsTo(Marca::class, 'marca_id');
     }
+
+    public function comentarios()
+    {
+        return $this->hasMany(Comentario::class, 'producto_id');
+    }
 }

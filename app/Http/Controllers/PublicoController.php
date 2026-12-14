@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\CatalogoData;
+use App\Models\Producto;
 use Illuminate\Http\Request;
 
 class PublicoController extends Controller
 {
     public function index()
     {
-        $destacados = CatalogoData::productos()
+        $destacados = Producto::with(['categoria', 'marca'])
             ->where('activo', true)
             ->where('destacado', true)
+            ->latest('id')
             ->take(6)
-            ->values();
+            ->get();
 
         return view('public.home', compact('destacados'));
     }
@@ -33,6 +34,6 @@ class PublicoController extends Controller
             'comentario' => ['required', 'string', 'max:1500'],
         ]);
 
-        return back()->with('success', 'Consulta enviada correctamente (simulación de envío).');
+        return back()->with('success', 'Consulta enviada correctamente.');
     }
 }

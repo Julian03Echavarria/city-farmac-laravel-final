@@ -17,10 +17,11 @@
                             </a>
                         </div>
 
-                        @foreach ($categoriasPrincipales as $index => $cat)
+                       @foreach ($categoriasPrincipales as $index => $cat)
                             @php
                                 $collapseId = 'subCat' . $index;
-                                $isOpen = $categoriaFiltro === $cat['nombre'] || !empty($subcategoriaFiltro);
+                                $isOpen = (string) $categoriaFiltro === (string) $cat->id
+                                    || $cat->subcategorias->contains('id', (int) $subcategoriaFiltro);
                             @endphp
                             <div class="accordion-item">
                                 <h3 class="accordion-header" id="cat{{ $index }}">
@@ -30,25 +31,25 @@
                                             data-bs-target="#{{ $collapseId }}"
                                             aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
                                             aria-controls="{{ $collapseId }}">
-                                        {{ $cat['nombre'] }}
+                                        {{ $cat->nombre }}
                                     </button>
                                 </h3>
                                 <div id="{{ $collapseId }}"
-                                     class="accordion-collapse collapse @if($isOpen) show @endif"
-                                     data-bs-parent="#accordionCategorias">
+                                    class="accordion-collapse collapse @if($isOpen) show @endif"
+                                    data-bs-parent="#accordionCategorias">
                                     <div class="accordion-body px-2 py-1">
                                         <ul class="list-unstyled mb-0">
                                             <li class="py-1">
-                                                <a href="{{ route('productos.index', array_merge(request()->except('subcategoria'), ['categoria' => $cat['nombre']])) }}"
-                                                   class="text-decoration-none small @if($categoriaFiltro === $cat['nombre'] && !$subcategoriaFiltro) fw-bold text-success @else text-secondary @endif">
-                                                    Ver todo en {{ $cat['nombre'] }}
+                                                <a href="{{ route('productos.index', array_merge(request()->except('subcategoria'), ['categoria' => $cat->id])) }}"
+                                                class="text-decoration-none small @if((string) $categoriaFiltro === (string) $cat->id && !$subcategoriaFiltro) fw-bold text-success @else text-secondary @endif">
+                                                    Ver todo en {{ $cat->nombre }}
                                                 </a>
                                             </li>
-                                            @foreach ($cat['subcategorias'] ?? [] as $sub)
+                                            @foreach ($cat->subcategorias as $sub)
                                                 <li class="py-1">
-                                                    <a href="{{ route('productos.index', array_merge(request()->query(), ['categoria' => $cat['nombre'], 'subcategoria' => $sub])) }}"
-                                                       class="text-decoration-none small @if($subcategoriaFiltro === $sub) fw-bold text-success @else text-secondary @endif">
-                                                        {{ $sub }}
+                                                    <a href="{{ route('productos.index', array_merge(request()->query(), ['categoria' => $cat->id, 'subcategoria' => $sub->id])) }}"
+                                                    class="text-decoration-none small @if((string) $subcategoriaFiltro === (string) $sub->id) fw-bold text-success @else text-secondary @endif">
+                                                        {{ $sub->nombre }}
                                                     </a>
                                                 </li>
                                             @endforeach
@@ -74,8 +75,8 @@
                             <select class="form-select form-select-sm" id="filtro-marca" name="marca">
                                 <option value="">Todas las marcas</option>
                                 @foreach ($marcas as $marca)
-                                    <option value="{{ $marca['nombre'] }}" @selected($marcaFiltro === $marca['nombre'])>
-                                        {{ $marca['nombre'] }}
+                                    <option value="{{ $marca->id }}" @selected((string) $marcaFiltro === (string) $marca->id)>
+                                        {{ $marca->nombre }}
                                     </option>
                                 @endforeach
                             </select>
