@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\CatalogoData;
+use App\Models\Producto;
+use App\Models\Categoria;
+use App\Models\Marca;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProductoController extends Controller
 {
@@ -13,19 +16,14 @@ class ProductoController extends Controller
         $categoriaFiltro = $request->query('categoria');
         $subcategoriaFiltro = $request->query('subcategoria');
 
-        $categorias = CatalogoData::categorias()->whereNull('padre_id')->values();
-        $subcategorias = CatalogoData::categorias()
-            ->whereNull('padre_id')
-            ->pluck('subcategorias')
-            ->flatten()
-            ->filter()
-            ->unique()
-            ->values();
+        $categorias = Categoria::whereNull('categoria_padre_id')->orderBy('nombre')->get();
+        $subcategorias = Categoria::whereNotNull('categoria_padre_id')->orderBy('nombre')->get();
 
-        $productos = CatalogoData::productos()
-            ->when($categoriaFiltro, fn ($col) => $col->where('categoria', $categoriaFiltro))
-            ->when($subcategoriaFiltro, fn ($col) => $col->where('subcategoria', $subcategoriaFiltro))
-            ->values();
+        $productos = Producto::with(['categoria', 'marca'])
+            ->when($categoriaFiltro, fn ($q) => $q->where('categoria_id', $categoriaFiltro))
+            ->when($subcategoriaFiltro, fn ($q) => $q->where('categoria_id', $subcategoriaFiltro))
+            ->latest('id')
+            ->get();
 
         return view('admin.productos.index', compact(
             'productos',
@@ -38,8 +36,8 @@ class ProductoController extends Controller
 
     public function create()
     {
-        $categorias = CatalogoData::categorias()->whereNull('padre_id')->values();
-        $marcas = CatalogoData::marcas()->values();
+        $categorias = Categoria::orderBy('nombre')->get();
+        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
         $producto = null;
 
         return view('admin.productos.create', compact('producto', 'categorias', 'marcas'));
@@ -51,70 +49,94 @@ class ProductoController extends Controller
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['required', 'string', 'max:1500'],
             'precio' => ['required', 'numeric', 'min:0'],
-            'categoria' => ['required', 'string', 'max:100'],
-            'marca' => ['required', 'string', 'max:100'],
+            'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
+            'marca_id' => ['required', 'integer', 'exists:marcas,id'],
             'modelo' => ['required', 'string', 'max:100'],
             'imagen' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'destacado' => ['nullable', 'boolean'],
+            'activo' => ['nullable', 'boolean'],
         ]);
 
         if ($request->hasFile('imagen')) {
-            $archivo = $request->file('imagen');
+            $rutaImagen = $request->file('imagen')->store('productos', 'public');
         }
 
+        Producto::create([
+            'nombre' => $request->input('nombre'),
+            'descripcion' => $request->input('descripcion'),
+            'precio' => $request->input('precio'),
+            'categoria_id' => $request->input('categoria_id'),
+            'marca_id' => $request->input('marca_id'),
+            'modelo' => $request->input('modelo'),
+            'imagen' => $rutaImagen ?? null,
+            'destacado' => $request->boolean('destacado', false),
+            'activo' => $request->boolean('activo', true),
+        ]);
+
         return redirect()->route('admin.productos.index')
-            ->with('success', 'Producto creado correctamente (simulación sin base de datos).');
+            ->with('success', 'Producto creado correctamente.');
     }
 
     public function show(int $id)
     {
-        $producto = CatalogoData::productos()->firstWhere('id', $id);
-        if (! $producto) {
-            abort(404);
-        }
+        $producto = Producto::with(['categoria', 'marca'])->findOrFail($id);
 
         return view('admin.productos.show', compact('producto'));
     }
 
     public function edit(int $id)
     {
-        $producto = CatalogoData::productos()->firstWhere('id', $id);
-        if (! $producto) {
-            abort(404);
-        }
-
-        $categorias = CatalogoData::categorias()->whereNull('padre_id')->values();
-        $marcas = CatalogoData::marcas()->values();
+        $producto = Producto::findOrFail($id);
+        $categorias = Categoria::orderBy('nombre')->get();
+        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
 
         return view('admin.productos.edit', compact('producto', 'categorias', 'marcas'));
     }
 
     public function update(Request $request, int $id)
     {
-        $request->validate([
+        $producto = Producto::findOrFail($id);
+
+        $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['required', 'string', 'max:1500'],
             'precio' => ['required', 'numeric', 'min:0'],
-            'categoria' => ['required', 'string', 'max:100'],
-            'marca' => ['required', 'string', 'max:100'],
+            'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
+            'marca_id' => ['required', 'integer', 'exists:marcas,id'],
             'modelo' => ['required', 'string', 'max:100'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'destacado' => ['nullable', 'boolean'],
+            'activo' => ['nullable', 'boolean'],
         ]);
 
+        $rutaImagen = $producto->imagen;
         if ($request->hasFile('imagen')) {
-            $archivo = $request->file('imagen');
+            $rutaImagen = $request->file('imagen')->store('productos', 'public');
         }
 
+        $producto->update([
+            'nombre' => $datos['nombre'],
+            'descripcion' => $datos['descripcion'],
+            'precio' => $datos['precio'],
+            'categoria_id' => $datos['categoria_id'],
+            'marca_id' => $datos['marca_id'],
+            'modelo' => $datos['modelo'],
+            'imagen' => $rutaImagen,
+            'destacado' => $request->boolean('destacado', false),
+            'activo' => $request->boolean('activo', true),
+        ]);
+
         return redirect()->route('admin.productos.index')
-            ->with('success', "Producto #{$id} actualizado correctamente (simulación sin base de datos).");
+            ->with('success', "Producto #{$producto->id} actualizado correctamente.");
     }
 
-    public function destroy(int $id)
-    {
-        return back()->with('success', "Estado/eliminación del producto #{$id} simulada correctamente.");
-    }
 
-    //public function cambiarEstado(Producto $producto){
+    public function cambiarEstado(Producto $producto){
         
-        
-    //}
+        $producto->activo = !$producto->activo;
+        $producto->save();
+
+        return back()->with('success', "Estado de producto #{$producto->id} actualizado correctamente.");
+
+    }
 }

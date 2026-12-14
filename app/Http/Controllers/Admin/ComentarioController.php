@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\CatalogoData;
+use App\Models\Comentario;
 use Illuminate\Http\Request;
 
 class ComentarioController extends Controller
@@ -12,10 +12,11 @@ class ComentarioController extends Controller
     {
         $estadoFiltro = $request->query('estado', 'todos');
 
-        $comentarios = CatalogoData::comentarios()
-            ->when($estadoFiltro === 'activos', fn ($col) => $col->where('activo', true))
-            ->when($estadoFiltro === 'inactivos', fn ($col) => $col->where('activo', false))
-            ->values();
+        $comentarios = Comentario::with('producto')
+            ->when($estadoFiltro === 'aprobados', fn ($q) => $q->where('aprobado', true))
+            ->when($estadoFiltro === 'rechazados', fn ($q) => $q->where('aprobado', false))
+            ->latest('id')
+            ->get();
 
         return view('admin.comentarios.index', compact('comentarios', 'estadoFiltro'));
     }
@@ -27,7 +28,7 @@ class ComentarioController extends Controller
 
     public function store(Request $request)
     {
-        return back()->with('success', 'Acción de comentario procesada (simulación sin base de datos).');
+        return back()->with('success', 'Acción de comentario procesada.');
     }
 
     public function show(int $id)
@@ -37,16 +38,33 @@ class ComentarioController extends Controller
 
     public function edit(int $id)
     {
-        return back()->with('success', "Estado de aprobación del comentario #{$id} alternado (simulación sin base de datos).");
+        $comentario = Comentario::findOrFail($id);
+        $comentario->aprobado = ! $comentario->aprobado;
+        $comentario->save();
+
+        return back()->with('success', "Estado de aprobación del comentario #{$comentario->id} actualizado.");
     }
 
     public function update(Request $request, int $id)
     {
-        return back()->with('success', "Estado del comentario #{$id} actualizado (simulación sin base de datos).");
+        $comentario = Comentario::findOrFail($id);
+
+        if ($request->has('aprobado')) {
+            $comentario->aprobado = $request->boolean('aprobado');
+        } else {
+            $comentario->aprobado = ! $comentario->aprobado;
+        }
+
+        $comentario->save();
+
+        return back()->with('success', "Estado del comentario #{$comentario->id} actualizado.");
     }
 
     public function destroy(int $id)
     {
-        return back()->with('success', "Comentario #{$id} desaprobado/eliminado (simulación sin base de datos).");
+        $comentario = Comentario::findOrFail($id);
+        $comentario->delete();
+
+        return back()->with('success', "Comentario #{$id} eliminado correctamente.");
     }
 }

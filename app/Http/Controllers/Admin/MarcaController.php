@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\CatalogoData;
 use Illuminate\Http\Request;
+use App\Models\Marca;
+use Illuminate\Validation\Rule;
 
 class MarcaController extends Controller
 {
     public function index()
     {
-        $marcas = CatalogoData::marcas()->values();
+        $marcas = Marca::orderBy('nombre')->get();
         return view('admin.marcas.index', compact('marcas'));
     }
 
@@ -22,12 +24,18 @@ class MarcaController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre' => ['required', 'string', 'max:120'],
+       $datos = $request->validate([
+        'nombre' => ['required', 'string', 'max:120', 'unique:marcas,nombre'],
+        'activo' => ['nullable', 'boolean'],
+        ]);
+
+        Marca::create([
+            'nombre' => $datos['nombre'],
+            'activo' => $request->boolean('activo'),
         ]);
 
         return redirect()->route('admin.marcas.index')
-            ->with('success', 'Marca registrada correctamente (simulación sin base de datos).');
+            ->with('success', 'Marca registrada correctamente.');
     }
 
     public function show(int $id)
@@ -37,26 +45,36 @@ class MarcaController extends Controller
 
     public function edit(int $id)
     {
-        $marca = CatalogoData::marcas()->firstWhere('id', $id);
-        if (! $marca) {
-            abort(404);
-        }
+        $marca = Marca::findOrFail($id);
 
         return view('admin.marcas.edit', compact('marca'));
     }
 
     public function update(Request $request, int $id)
     {
-        $request->validate([
-            'nombre' => ['required', 'string', 'max:120'],
+
+        $marca = Marca::findOrFail($id);
+
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:120', Rule::unique('marcas', 'nombre')->ignore($marca->id)],
+            'activo' => ['nullable', 'boolean'],
+        ]);
+
+        $marca->update([
+            'nombre' => $datos['nombre'],
+            'activo' => $request->boolean('activo'),
         ]);
 
         return redirect()->route('admin.marcas.index')
-            ->with('success', "Marca #{$id} actualizada correctamente (simulación sin base de datos).");
+            ->with('success', "Marca #{$marca->id} actualizada correctamente.");
     }
 
-    public function destroy(int $id)
-    {
-        return back()->with('success', "Estado de marca #{$id} actualizado (simulación sin base de datos).");
+    public function cambiarEstado(Marca $marca){
+    
+        $marca->activo = !$marca->activo;
+        $marca->save();
+
+        return back()->with('success', "Estado de marca #{$marca->id} actualizado correctamente.");
+
     }
 }

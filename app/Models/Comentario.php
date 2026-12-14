@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Comentario extends Model
 {
+    public const UPDATED_AT = null;
+
     protected $fillable = ['producto_id', 'email', 'comentario', 'ranking', 'ip', 'aprobado'];
     
     protected $casts = [

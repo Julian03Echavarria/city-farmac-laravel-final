@@ -6,8 +6,8 @@
         </div>
         <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar comentarios">
             <a href="{{ route('admin.comentarios.index', ['estado' => 'todos']) }}" class="btn @if($estadoFiltro === 'todos') btn-dark @else btn-outline-dark @endif">Todos</a>
-            <a href="{{ route('admin.comentarios.index', ['estado' => 'activos']) }}" class="btn @if($estadoFiltro === 'activos') btn-success @else btn-outline-success @endif">Activos</a>
-            <a href="{{ route('admin.comentarios.index', ['estado' => 'inactivos']) }}" class="btn @if($estadoFiltro === 'inactivos') btn-secondary @else btn-outline-secondary @endif">Inactivos</a>
+            <a href="{{ route('admin.comentarios.index', ['estado' => 'aprobados']) }}" class="btn @if($estadoFiltro === 'aprobados') btn-success @else btn-outline-success @endif">Aprobados</a>
+            <a href="{{ route('admin.comentarios.index', ['estado' => 'rechazados']) }}" class="btn @if($estadoFiltro === 'rechazados') btn-danger @else btn-outline-danger @endif">Rechazados</a>
         </div>
     </div>
 
@@ -30,34 +30,34 @@
                     <tbody>
                         @forelse ($comentarios as $com)
                             <tr>
-                                <td class="ps-3 fw-bold">#{{ $com['id'] }}</td>
-                                <td class="fw-semibold text-secondary">{{ $com['producto'] }}</td>
-                                <td>{{ $com['usuario'] }}</td>
-                                <td><x-rating :score="$com['puntaje']" /></td>
-                                <td><small class="text-muted">{{ $com['mensaje'] }}</small></td>
-                                <td><small class="text-muted">{{ $com['fecha'] ?? '' }}</small></td>
+                                <td class="ps-3 fw-bold">#{{ $com->id }}</td>
+                                <td class="fw-semibold text-secondary">{{ $com->producto?->nombre ?? 'Producto eliminado' }}</td>
+                                <td>{{ $com->email }}</td>
+                                <td><x-rating :score="$com->ranking" /></td>
+                                <td><small class="text-muted">{{ $com->comentario }}</small></td>
+                                <td><small class="text-muted">{{ $com->created_at?->format('d/m/Y H:i') ?? '' }}</small></td>
                                 <td>
-                                    @if ($com['estado'] === 'Aprobado')
+                                    @if ($com->aprobado)
                                         <span class="badge bg-success">Aprobado</span>
-                                    @elseif ($com['estado'] === 'Pendiente')
-                                        <span class="badge bg-warning text-dark">Pendiente</span>
                                     @else
                                         <span class="badge bg-danger">Rechazado</span>
                                     @endif
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <form action="{{ route('admin.comentarios.update', $com['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.comentarios.update', $com->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PUT')
-                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Aprobar / Desaprobar">
+                                            <input type="hidden" name="aprobado" value="1">
+                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Aprobar">
                                                 <i class="bi bi-check-lg"></i>
                                             </button>
                                         </form>
-                                        <form action="{{ route('admin.comentarios.estado', $com['id']) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.comentarios.update', $com->id) }}" method="POST" class="d-inline">
                                             @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Desaprobar">
+                                            @method('PUT')
+                                            <input type="hidden" name="aprobado" value="0">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Rechazar">
                                                 <i class="bi bi-x-lg"></i>
                                             </button>
                                         </form>

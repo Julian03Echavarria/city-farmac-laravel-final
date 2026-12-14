@@ -58,10 +58,10 @@
                             <tr>
                                 <td class="ps-3 fw-bold">#{{ $prod['id'] }}</td>
                                 <td>
-                                    <img src="{{ asset('img/' . $prod['imagen']) }}" alt="{{ $prod['nombre'] }}" class="rounded" style="width: 48px; height: 48px; object-fit: contain;">
+                                    <img src="{{ asset('storage/' . $prod->imagen) }}" alt="{{ $prod->nombre }}" class="rounded" style="width: 48px; height: 48px; object-fit: contain;">
                                 </td>
                                 <td class="fw-semibold">{{ $prod['nombre'] }}</td>
-                                <td><span class="badge bg-light text-dark border">{{ $prod['marca'] }}</span></td>
+                                <td><span class="badge bg-light text-dark border">{{ $prod->marca?->nombre ?? 'Sin marca' }}</span></td>
                                 <td><small class="text-muted">{{ $prod['modelo'] ?? 'N/A' }}</small></td>
                                 <td class="fw-bold text-success">${{ number_format((float) $prod['precio'], 2, ',', '.') }}</td>
                                 <td class="text-end pe-3">

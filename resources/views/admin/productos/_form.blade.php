@@ -26,28 +26,28 @@
 
     <div class="col-md-4">
         <label for="prod-categoria" class="form-label fw-semibold">Categoría <span class="text-danger">*</span></label>
-        <select id="prod-categoria" name="categoria" class="form-select" required>
+        <select id="prod-categoria" name="categoria_id" class="form-select" required>
             <option value="">Seleccioná una categoría</option>
             @foreach ($categorias as $cat)
-                <option value="{{ $cat['nombre'] }}" @selected(old('categoria', $producto['categoria'] ?? '') === $cat['nombre'])>{{ $cat['nombre'] }}</option>
+                <option value="{{ $cat->id }}" @selected((string) old('categoria_id', $producto->categoria_id ?? '') === (string) $cat->id)>{{ $cat->nombre }}</option>
             @endforeach
         </select>
-         @error('categoria') 
-         <small class="text-danger">{{ $message }}</small>
-         @enderror
+        @error('categoria_id')
+            <small class="text-danger">{{ $message }}</small>
+        @enderror
     </div>
 
     <div class="col-md-4">
         <label for="prod-marca" class="form-label fw-semibold">Marca <span class="text-danger">*</span></label>
-        <select id="prod-marca" name="marca" class="form-select" required>
+        <select id="prod-marca" name="marca_id" class="form-select" required>
             <option value="">Seleccioná una marca</option>
             @foreach ($marcas as $marca)
-                <option value="{{ $marca['nombre'] }}" @selected(old('marca', $producto['marca'] ?? '') === $marca['nombre'])>{{ $marca['nombre'] }}</option>
+                <option value="{{ $marca->id }}" @selected((string) old('marca_id', $producto->marca_id ?? '') === (string) $marca->id)>{{ $marca->nombre }}</option>
             @endforeach
         </select>
-             @error('marca') 
-             <small class="text-danger">{{ $message }}</small>
-             @enderror
+        @error('marca_id')
+            <small class="text-danger">{{ $message }}</small>
+        @enderror
     </div>
 
     <div class="col-md-8">
