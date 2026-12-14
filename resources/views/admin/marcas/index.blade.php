@@ -19,28 +19,50 @@
                             <th scope="col">Marca</th>
                             <th scope="col">Origen</th>
                             <th scope="col">Cant. Productos</th>
+                            <th scope="col">Estado</th>
                             <th scope="col" class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($marcas as $marca)
+                        @forelse ($marcas as $marca)
                             <tr>
-                                <td class="ps-3 fw-bold">#{{ $marca['id'] }}</td>
-                                <td class="fw-semibold">{{ $marca['nombre'] }}</td>
-                                <td class="text-muted">{{ $marca['origen'] ?? 'N/A' }}</td>
-                                <td><span class="badge bg-secondary">{{ $marca['productos_count'] ?? 0 }} asociados</span></td>
+                                <td class="ps-3 fw-bold">#{{ $marca->id }}</td>
+                                <td class="fw-semibold">{{ $marca->nombre }}</td>
+                                <td class="text-muted">{{ $marca->origen ?? 'N/A' }}</td>
+                                <td><span class="badge bg-secondary">{{ $marca->productos_count ?? 0 }} asociados</span></td>
+                                <td>
+                                    @if ($marca->activo)
+                                        <span class="badge bg-success">Activo</span>
+                                    @else
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    @endif
+                                </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('admin.marcas.edit', $marca['id']) }}" class="btn btn-outline-primary" title="Modificar"><i class="bi bi-pencil"></i></a>
-                                        <form action="{{ route('admin.marcas.estado', $marca['id']) }}" method="POST" class="d-inline">
+                                        <a href="{{ route('admin.marcas.edit', $marca->id) }}"
+                                        class="btn btn-outline-primary"
+                                        title="Modificar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form action="{{ route('admin.marcas.estado', $marca->id) }}"
+                                            method="POST"
+                                            class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Activar / Inactivar"><i class="bi bi-toggle-on"></i></button>
+                                            <button type="submit"
+                                                    class="btn btn-outline-warning btn-sm"
+                                                    title="Activar / Inactivar">
+                                                <i class="bi {{ $marca->activo ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No hay marcas registradas.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
