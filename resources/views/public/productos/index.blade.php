@@ -17,7 +17,7 @@
                             </a>
                         </div>
 
-                       @foreach ($categoriasPrincipales as $index => $cat)
+                        @foreach ($categoriasPrincipales as $index => $cat)
                             @php
                                 $collapseId = 'subCat' . $index;
                                 $isOpen = (string) $categoriaFiltro === (string) $cat->id
@@ -35,20 +35,20 @@
                                     </button>
                                 </h3>
                                 <div id="{{ $collapseId }}"
-                                    class="accordion-collapse collapse @if($isOpen) show @endif"
-                                    data-bs-parent="#accordionCategorias">
+                                     class="accordion-collapse collapse @if($isOpen) show @endif"
+                                     data-bs-parent="#accordionCategorias">
                                     <div class="accordion-body px-2 py-1">
                                         <ul class="list-unstyled mb-0">
                                             <li class="py-1">
                                                 <a href="{{ route('productos.index', array_merge(request()->except('subcategoria'), ['categoria' => $cat->id])) }}"
-                                                class="text-decoration-none small @if((string) $categoriaFiltro === (string) $cat->id && !$subcategoriaFiltro) fw-bold text-success @else text-secondary @endif">
+                                                   class="text-decoration-none small @if((string) $categoriaFiltro === (string) $cat->id && !$subcategoriaFiltro) fw-bold text-success @else text-secondary @endif">
                                                     Ver todo en {{ $cat->nombre }}
                                                 </a>
                                             </li>
                                             @foreach ($cat->subcategorias as $sub)
                                                 <li class="py-1">
                                                     <a href="{{ route('productos.index', array_merge(request()->query(), ['categoria' => $cat->id, 'subcategoria' => $sub->id])) }}"
-                                                    class="text-decoration-none small @if((string) $subcategoriaFiltro === (string) $sub->id) fw-bold text-success @else text-secondary @endif">
+                                                       class="text-decoration-none small @if((string) $subcategoriaFiltro === (string) $sub->id) fw-bold text-success @else text-secondary @endif">
                                                         {{ $sub->nombre }}
                                                     </a>
                                                 </li>

@@ -69,10 +69,10 @@
                                 <td class="ps-3 fw-bold">#{{ $prod->id }}</td>
                                 <td>
                                     @if ($prod->imagen)
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($prod->imagen) }}"
-                                             alt="{{ $prod->nombre }}"
-                                             class="rounded border object-fit-cover"
-                                             style="width: 44px; height: 44px;">
+                                        <img src="{{ $prod->imagen_url }}"
+                                            alt="{{ $prod->nombre }}"
+                                            class="rounded border object-fit-cover"
+                                            style="width: 44px; height: 44px;">
                                     @else
                                         <span class="badge bg-light text-muted border">Sin img</span>
                                     @endif

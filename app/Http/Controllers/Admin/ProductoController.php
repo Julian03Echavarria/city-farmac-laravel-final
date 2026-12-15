@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Producto;
 use App\Models\Categoria;
 use App\Models\Marca;
+use App\Models\Producto;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class ProductoController extends Controller
 {
@@ -45,12 +45,11 @@ class ProductoController extends Controller
 
     public function store(Request $request)
     {
-
-        if ($request->has('precio')){
+        if ($request->has('precio')) {
             $request->merge(['precio' => str_replace(',', '.', $request->input('precio'))]);
         }
 
-        $request->validate([
+        $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['required', 'string', 'max:1500'],
             'precio' => ['required', 'numeric', 'min:0'],
@@ -62,18 +61,22 @@ class ProductoController extends Controller
             'activo' => ['nullable', 'boolean'],
         ]);
 
+        $rutaImagen = null;
         if ($request->hasFile('imagen')) {
-            $rutaImagen = $request->file('imagen')->store('productos', 'public');
+            $archivo = $request->file('imagen');
+            $nombreArchivo = Str::random(40) . '.' . $archivo->getClientOriginalExtension();
+            $archivo->move(public_path('img/productos'), $nombreArchivo);
+            $rutaImagen = 'img/productos/' . $nombreArchivo;
         }
 
         Producto::create([
-            'nombre' => $request->input('nombre'),
-            'descripcion' => $request->input('descripcion'),
-            'precio' => $request->input('precio'),
-            'categoria_id' => $request->input('categoria_id'),
-            'marca_id' => $request->input('marca_id'),
-            'modelo' => $request->input('modelo'),
-            'imagen' => $rutaImagen ?? null,
+            'nombre' => $datos['nombre'],
+            'descripcion' => $datos['descripcion'],
+            'precio' => $datos['precio'],
+            'categoria_id' => $datos['categoria_id'],
+            'marca_id' => $datos['marca_id'],
+            'modelo' => $datos['modelo'],
+            'imagen' => $rutaImagen,
             'destacado' => $request->boolean('destacado', false),
             'activo' => $request->boolean('activo', true),
         ]);
@@ -102,9 +105,9 @@ class ProductoController extends Controller
     {
         $producto = Producto::findOrFail($id);
 
-          if ($request->has('precio')){
+        if ($request->has('precio')) {
             $request->merge(['precio' => str_replace(',', '.', $request->input('precio'))]);
-            }
+        }
 
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
@@ -119,8 +122,25 @@ class ProductoController extends Controller
         ]);
 
         $rutaImagen = $producto->imagen;
+
         if ($request->hasFile('imagen')) {
-            $rutaImagen = $request->file('imagen')->store('productos', 'public');
+            if ($producto->imagen && !Str::startsWith($producto->imagen, ['http://', 'https://'])) {
+                $limpia = ltrim($producto->imagen, '/');
+                $candidata = Str::startsWith($limpia, 'img/')
+                    ? public_path($limpia)
+                    : (Str::startsWith($limpia, 'storage/')
+                        ? public_path($limpia)
+                        : public_path('img/' . $limpia));
+
+                if (is_file($candidata)) {
+                    @unlink($candidata);
+                }
+            }
+
+            $archivo = $request->file('imagen');
+            $nombreArchivo = Str::random(40) . '.' . $archivo->getClientOriginalExtension();
+            $archivo->move(public_path('img/productos'), $nombreArchivo);
+            $rutaImagen = 'img/productos/' . $nombreArchivo;
         }
 
         $producto->update([
@@ -139,13 +159,11 @@ class ProductoController extends Controller
             ->with('success', "Producto #{$producto->id} actualizado correctamente.");
     }
 
-
-    public function cambiarEstado(Producto $producto){
-        
+    public function cambiarEstado(Producto $producto)
+    {
         $producto->activo = !$producto->activo;
         $producto->save();
 
         return back()->with('success', "Estado de producto #{$producto->id} actualizado correctamente.");
-
     }
 }

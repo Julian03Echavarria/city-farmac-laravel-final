@@ -1,11 +1,3 @@
-@php
-    $imagenUrl = $producto->imagen
-        ? (\Illuminate\Support\Str::startsWith($producto->imagen, 'productos/')
-            ? \Illuminate\Support\Facades\Storage::url($producto->imagen)
-            : asset('img/' . $producto->imagen))
-        : asset('img/placeholder.png');
-@endphp
-
 <x-layouts.public :title="$producto->nombre . ' - City Farmac'">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -20,7 +12,7 @@
         <div class="card-body p-4">
             <div class="row align-items-center">
                 <div class="col-md-5 text-center mb-4 mb-md-0">
-                    <img src="{{ $imagenUrl }}"
+                    <img src="{{ $producto->imagen_url }}"
                          class="img-fluid rounded shadow-sm"
                          alt="{{ $producto->nombre }}"
                          style="max-height: 350px; object-fit: contain;">

@@ -1,18 +1,10 @@
 @props(['producto'])
 
-@php
-    $imagenUrl = $producto->imagen
-        ? (\Illuminate\Support\Str::startsWith($producto->imagen, 'productos/')
-            ? \Illuminate\Support\Facades\Storage::url($producto->imagen)
-            : asset('img/' . $producto->imagen))
-        : asset('img/placeholder.png');
-@endphp
-
 <article class="card h-100 shadow-sm border-0">
-    <img src="{{ $imagenUrl }}"
-         class="card-img-top object-fit-contain p-2"
-         style="height: 210px;"
-         alt="{{ $producto->nombre }}">
+    <img src="{{ $producto->imagen_url }}"
+        alt="{{ $producto->nombre }}"
+        class="card-img-top p-2"
+        style="height: 200px; width: 100%; object-fit: contain;">
     <div class="card-body d-flex flex-column">
         <small class="text-muted text-uppercase fw-bold">{{ $producto->marca?->nombre ?? 'Sin marca' }}</small>
         <h2 class="card-title my-2 fs-6">{{ $producto->nombre }}</h2>
