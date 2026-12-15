@@ -27,4 +27,17 @@ class Producto extends Model
     {
         return $this->hasMany(Comentario::class, 'producto_id');
     }
+
+    public function scopeVisibles($query)
+    {
+        return $query->where('activo', true)
+            ->whereHas('marca', fn ($q) => $q->where('activo', true))
+            ->whereHas('categoria', function ($q) {
+                $q->where('activo', true)
+                    ->where(function ($sub) {
+                        $sub->whereNull('categoria_padre_id')
+                            ->orWhereHas('padre', fn ($p) => $p->where('activo', true));
+                    });
+            });
+    }
 }

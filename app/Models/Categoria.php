@@ -21,6 +21,16 @@ class Categoria extends Model
         return $this->hasMany(Categoria::class, 'categoria_padre_id')->where('activo', true)->orderBy('nombre');
     }
 
+    public function padre()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_padre_id');
+    }
+
+    public function hijas()
+    {
+        return $this->hasMany(Categoria::class, 'categoria_padre_id');
+    }
+
 }
 
 

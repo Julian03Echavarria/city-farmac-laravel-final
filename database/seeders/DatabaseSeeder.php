@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // 1. Perfiles
+        // Perfiles y usuario administrador
         $perfilAdmin = Perfil::firstOrCreate(
             ['nombre' => 'Administrador'],
             [
@@ -26,15 +26,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $perfilEditor = Perfil::firstOrCreate(
-            ['nombre' => 'Editor de Catálogo'],
-            [
-                'secciones' => ['dashboard', 'productos', 'categorias', 'marcas', 'comentarios'],
-                'activo' => true,
-            ]
-        );
-
-        // 2. Usuarios
         User::firstOrCreate(
             ['email' => 'admin@cityfarmac.com'],
             [
@@ -45,127 +36,108 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::firstOrCreate(
-            ['email' => 'editor@cityfarmac.com'],
-            [
-                'name' => 'Editor Catálogo',
-                'password' => 'editor1234',
-                'perfil_id' => $perfilEditor->id,
-                'activo' => true,
-            ]
-        );
+        // 5 Marcas
+        $marcasData = [
+            ['nombre' => 'La Roche-Posay', 'activo' => true],
+            ['nombre' => 'Eucerin', 'activo' => true],
+            ['nombre' => 'Vichy', 'activo' => true],
+            ['nombre' => 'Bayer', 'activo' => true],
+            ['nombre' => 'Genomma Lab', 'activo' => true],
+        ];
 
-        // 3. Marcas
-        $laRoche = Marca::firstOrCreate(['nombre' => 'La Roche-Posay'], ['activo' => true]);
-        $eucerin = Marca::firstOrCreate(['nombre' => 'Eucerin'], ['activo' => true]);
-        $bayer = Marca::firstOrCreate(['nombre' => 'Bayer'], ['activo' => true]);
-        $vichy = Marca::firstOrCreate(['nombre' => 'Vichy'], ['activo' => true]);
+        $marcas = collect($marcasData)->map(
+            fn ($m) => Marca::firstOrCreate(['nombre' => $m['nombre']], ['activo' => $m['activo']])
+        )->values();
 
-        // 4. Categorías principales y subcategorías
-        $dermo = Categoria::firstOrCreate(
-            ['nombre' => 'Dermocosmética', 'categoria_padre_id' => null],
-            ['activo' => true]
-        );
-        $protectores = Categoria::firstOrCreate(
-            ['nombre' => 'Protectores Solares', 'categoria_padre_id' => $dermo->id],
-            ['activo' => true]
-        );
-        $hidratantes = Categoria::firstOrCreate(
-            ['nombre' => 'Cremas Hidratantes', 'categoria_padre_id' => $dermo->id],
-            ['activo' => true]
-        );
+        // 3 Categorías principales con 2 subcategorías cada una (9 categorías en total)
+        $arbolCategorias = [
+            'Dermocosmética' => ['Protectores Solares', 'Cremas Hidratantes'],
+            'Farmacia' => ['Analgésicos', 'Cuidado Respiratorio'],
+            'Cuidado Personal' => ['Higiene Corporal', 'Cuidado Capilar'],
+        ];
 
-        $farmacia = Categoria::firstOrCreate(
-            ['nombre' => 'Farmacia', 'categoria_padre_id' => null],
-            ['activo' => true]
-        );
-        $analgesicos = Categoria::firstOrCreate(
-            ['nombre' => 'Analgésicos', 'categoria_padre_id' => $farmacia->id],
-            ['activo' => true]
-        );
+        $subcategorias = collect();
 
-        // 5. Productos
-        $p1 = Producto::firstOrCreate(
-            ['nombre' => 'Anthelios UVMune 400 Fluido Invisible FPS 50+'],
-            [
-                'modelo' => 'ANT-400',
-                'precio' => 34500.00,
-                'descripcion' => 'Protector solar facial de muy alta protección UVA/UVB, textura fluida ultra ligera y resistente al agua.',
-                'imagen' => 'anthelios.jpg',
-                'categoria_id' => $protectores->id,
-                'marca_id' => $laRoche->id,
-                'destacado' => true,
-                'activo' => true,
-            ]
-        );
+        foreach ($arbolCategorias as $nombrePadre => $hijas) {
+            $padre = Categoria::firstOrCreate(
+                ['nombre' => $nombrePadre, 'categoria_padre_id' => null],
+                ['activo' => true]
+            );
 
-        $p2 = Producto::firstOrCreate(
-            ['nombre' => 'Hyaluron-Filler Crema de Día FPS 15'],
-            [
-                'modelo' => 'HF-DIA15',
-                'precio' => 41200.00,
-                'descripcion' => 'Crema hidratante anti-edad con ácido hialurónico de alto y bajo peso molecular para piel normal a mixta.',
-                'imagen' => 'hyaluron.jpg',
-                'categoria_id' => $hidratantes->id,
-                'marca_id' => $eucerin->id,
-                'destacado' => true,
-                'activo' => true,
-            ]
-        );
+            foreach ($hijas as $nombreHija) {
+                $sub = Categoria::firstOrCreate(
+                    ['nombre' => $nombreHija, 'categoria_padre_id' => $padre->id],
+                    ['activo' => true]
+                );
+                $subcategorias->push($sub);
+            }
+        }
 
-        $p3 = Producto::firstOrCreate(
-            ['nombre' => 'Minéral 89 Concentrado Fortificante'],
-            [
-                'modelo' => 'MIN-89',
-                'precio' => 38900.00,
-                'descripcion' => 'Booster diario con 89% de Agua Volcánica de Vichy y ácido hialurónico puro para hidratar y reforzar la piel.',
-                'imagen' => 'mineral89.jpg',
-                'categoria_id' => $hidratantes->id,
-                'marca_id' => $vichy->id,
-                'destacado' => true,
-                'activo' => true,
-            ]
-        );
+        // 20 Productos (incluyendo destacados e inactivos)
+        $productosBase = [
+            ['Anthelios UVMune 400 FPS 50+', 'ANT-400', 34500.00, 0, 0, true, true],
+            ['Anthelios XL Gel-Crema Toque Seco', 'ANT-XL', 31900.00, 0, 0, true, true],
+            ['Hyaluron-Filler Crema de Día FPS 15', 'HF-DIA', 41200.00, 0, 1, true, true],
+            ['Hyaluron-Filler Contorno de Ojos', 'HF-OJO', 36800.00, 0, 1, false, true],
+            ['Minéral 89 Concentrado Fortificante', 'MIN-89', 38900.00, 1, 2, true, true],
+            ['Normaderm Phytosolution Gel Purificante', 'ND-PHY', 29400.00, 1, 2, false, true],
+            ['Actron 600 Rápida Acción x 20 Cápsulas', 'ACT-600', 8950.00, 2, 3, true, true],
+            ['Bayaspirina Forte x 20 Comprimidos', 'BAY-FRT', 6400.00, 2, 3, false, true],
+            ['Qura Plus Jarabe x 120 ml', 'QUR-120', 11200.00, 3, 3, false, true],
+            ['Vick Vaporub Ungüento x 50 g', 'VCK-50', 7800.00, 3, 4, true, true],
+            ['Asepxia Jabón Liquido Exfoliante', 'ASE-JBN', 5600.00, 4, 4, false, true],
+            ['Tafirol 1g x 24 Comprimidos', 'TAF-1G', 7200.00, 2, 4, false, true],
+            ['Dermaglós Emulsión Corporal x 250 ml', 'DGL-250', 14800.00, 4, 1, true, true],
+            ['Dercos Champú Anticaspa Sensible', 'DRC-SHP', 24500.00, 5, 2, false, true],
+            ['Cicaplast Baume B5+ Reparador x 40 ml', 'CIC-B5', 22900.00, 1, 0, true, true],
+            ['Eucerin pH5 Gel de Ducha x 400 ml', 'PH5-400', 19300.00, 4, 1, false, true],
+            ['Ibuprofeno 400mg x 20 Comprimidos', 'IBU-400', 4900.00, 2, 3, false, false],
+            ['Gel Antiséptico de Manos x 250 ml', 'ANT-250', 4300.00, 4, 4, false, false],
+            ['Serum Hidratante Intensivo Nocturno', 'SRM-NOC', 33000.00, 1, 0, true, false],
+            ['Loción Capilar Fortificante x 150 ml', 'LOC-150', 18700.00, 5, 2, false, false],
+        ];
 
-        $p4 = Producto::firstOrCreate(
-            ['nombre' => 'Actron 600 Rápida Acción x 20 Cápsulas'],
-            [
-                'modelo' => 'ACT-600',
-                'precio' => 8950.00,
-                'descripcion' => 'Analgésico y antiinflamatorio en cápsulas blandas de gelatina para alivio rápido de dolores musculares y de cabeza.',
-                'imagen' => 'actron600.jpg',
-                'categoria_id' => $analgesicos->id,
-                'marca_id' => $bayer->id,
-                'destacado' => false,
-                'activo' => true,
-            ]
-        );
+        $productos = collect();
 
-        // 6. Comentarios (aprobados y pendientes para moderar)
+        foreach ($productosBase as [$nombre, $modelo, $precio, $subIdx, $marcaIdx, $destacado, $activo]) {
+            $prod = Producto::firstOrCreate(
+                ['nombre' => $nombre],
+                [
+                    'modelo' => $modelo,
+                    'precio' => $precio,
+                    'descripcion' => "Producto {$nombre} disponible en City Farmac con respaldo de farmacia y perfumería.",
+                    'imagen' => 'productos/default.jpg',
+                    'categoria_id' => $subcategorias[$subIdx]->id,
+                    'marca_id' => $marcas[$marcaIdx]->id,
+                    'destacado' => $destacado,
+                    'activo' => $activo,
+                ]
+            );
+            $productos->push($prod);
+        }
+
+        // 30 Comentarios entre aprobados y pendientes
         if (Comentario::count() === 0) {
-            Comentario::create([
-                'producto_id' => $p1->id,
-                'email' => 'maria.gomez@gmail.com',
-                'comentario' => 'No deja la piel grasa y se absorbe al instante. Lo uso todos los días.',
-                'puntaje' => 5,
-                'aprobado' => true,
-            ]);
+            $textos = [
+                'Muy buena calidad y rápida entrega en sucursal.',
+                'Me resultó excelente desde la primera semana de uso.',
+                'Cumple con lo esperado, textura agradable y sin irritación.',
+                'Buen precio en comparación con otras farmacias de la zona.',
+                'Lo recomiendo, muy fácil de aplicar y rinde bastante.',
+                'Aprobado por mi dermatólogo, volvería a comprarlo.',
+            ];
 
-            Comentario::create([
-                'producto_id' => $p2->id,
-                'email' => 'lucas.perez@hotmail.com',
-                'comentario' => 'Muy buena hidratación, aunque el envase podría traer un poco más.',
-                'puntaje' => 4,
-                'aprobado' => true,
-            ]);
-
-            Comentario::create([
-                'producto_id' => $p3->id,
-                'email' => 'sofia.ruiz@gmail.com',
-                'comentario' => 'Excelente textura, esperando ver resultados después de un mes de uso.',
-                'puntaje' => 5,
-                'aprobado' => false,
-            ]);
+            for ($i = 0; $i < 30; $i++) {
+                $producto = $productos[$i % $productos->count()];
+                Comentario::create([
+                    'producto_id' => $producto->id,
+                    'email' => "cliente" . ($i + 1) . "@cityfarmac.com",
+                    'comentario' => $textos[$i % count($textos)],
+                    'ranking' => ($i % 5) + 1,
+                    'ip' => '192.168.1.' . (($i % 250) + 1),
+                    'aprobado' => $i < 20, 
+                ]);
+            }
         }
     }
 }
