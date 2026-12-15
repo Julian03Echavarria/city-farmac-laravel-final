@@ -1,11 +1,12 @@
-# City Farmac — Entrega 2 (Laravel 13)
+# City Farmac — Entrega 3 (Laravel 13)
 
-Migración de la aplicación web **City Farmac** a **Laravel 13** utilizando **Blade**, **Vite** y colecciones de datos en memoria (`CatalogoData`) como simulación de base de datos, manteniendo el diseño con Bootstrap y Bootstrap Icons.
+Aplicación web **City Farmac** en **Laravel 13** con **Eloquent ORM**, **Blade**, **Vite**, **Bootstrap** y **Bootstrap Icons**, con base de datos persistida (MySQL/MariaDB), ABM del catálogo, moderación de comentarios, control de acceso y sitio público conectado a la base.
 
 ## Requisitos
-* **PHP** 8.3 o superior
-* **Composer** 2.x
-* **Node.js** (LTS) y **npm**
+- **PHP** 8.3 o superior
+- **Composer** 2.x
+- **MySQL** o **MariaDB**
+- **Node.js** (LTS) y **npm**
 
 ## Instalación y ejecución
 1. Instalar dependencias de PHP y JavaScript:
@@ -13,12 +14,22 @@ Migración de la aplicación web **City Farmac** a **Laravel 13** utilizando **B
    composer install
    npm install
    ```
-2. Copiar el archivo de entorno y generar la clave de aplicación:
+2. Copiar el archivo de entorno, configurar las variables `DB_*` según tu motor local y generar la clave de aplicación:
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-3. Compilar los assets con Vite y levantar el servidor local:
+   *(Revisá en `.env` las variables `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`, y creá previamente la base de datos en MySQL/MariaDB).*
+3. Ejecutar las migraciones y el seeder (`DatabaseSeeder`) para poblar perfiles, usuario administrador, categorías/subcategorías, marcas, productos y comentarios:
+   ```bash
+   php artisan migrate --seed
+   ```
+   *(Si necesitás reiniciar la base desde cero y volver a sembrarla, podés ejecutar `php artisan migrate:fresh --seed`).*
+4. Crear el enlace simbólico del almacenamiento público para las imágenes de productos:
+   ```bash
+   php artisan storage:link
+   ```
+5. Compilar los assets con Vite y levantar el servidor local:
    ```bash
    npm run build
    php artisan serve
@@ -31,21 +42,21 @@ Podés consultar el listado completo de rutas registradas ejecutando `php artisa
 ### Sitio público y acceso
 | URL | Nombre de ruta | Vista / Función |
 | :--- | :--- | :--- |
-| `/` | `home` | Inicio con productos destacados |
-| `/productos` | `productos.index` | Catálogo con filtros por categoría, subcategoría, marca y orden |
-| `/productos/{id}` | `productos.show` | Detalle de producto, calificación, comentarios y formulario de reseña |
-| `/contacto` | `contacto` | Formulario de contacto con mensaje flash simulado |
-| `/login` | `login` | Inicio de sesión simulado |
-| `/registro` | `registro` | Registro de usuario simulado |
-| *(Error 404)* | — | `errors.404` con layout público y alerta |
+| `/` | `home` | Inicio con productos visibles/destacados desde la base |
+| `/productos` | `productos.index` | Catálogo dinámico con filtros por categoría, subcategoría, marca y criterios de orden |
+| `/productos/{id}` | `productos.show` | Detalle del producto, promedio de ranking de comentarios aprobados y listado de reseñas (`404` si no existe o no es visible) |
+| `/contacto` | `contacto` | Formulario de contacto |
+| `/login` | `login` | Inicio de sesión |
+| `/registro` | `registro` | Registro de usuario |
+| *(Error 404)* | — | `errors.404` con layout público |
 
 ### Panel de administración (`/admin`)
 | URL | Nombre de ruta | Vista / Función |
 | :--- | :--- | :--- |
-| `/admin` | `admin.dashboard` | Dashboard con resumen de secciones |
-| `/admin/productos` | `admin.productos.*` | Gestión y formularios de productos |
-| `/admin/categorias` | `admin.categorias.*` | Gestión de categorías y subcategorías (`?padre_id=...`) |
-| `/admin/marcas` | `admin.marcas.*` | Gestión y formularios de marcas |
-| `/admin/comentarios` | `admin.comentarios.*` | Moderación y filtro de comentarios |
-| `/admin/usuarios` | `admin.usuarios.*` | Gestión y formularios de usuarios |
-| `/admin/perfiles` | `admin.perfiles.*` | Gestión de perfiles y permisos por sección |
+| `/admin` | `admin.dashboard` | Dashboard con resumen del panel |
+| `/admin/productos` | `admin.productos.*` | ABM de productos con filtros, subida de imagen en disco `public` y baja lógica (`PATCH`) |
+| `/admin/categorias` | `admin.categorias.*` | ABM de categorías y subcategorías (`?padre_id=...`) y activación/inactivación (`PATCH`) |
+| `/admin/marcas` | `admin.marcas.*` | ABM de marcas con estado y activación/inactivación (`PATCH`) |
+| `/admin/comentarios` | `admin.comentarios.*` | Moderación, filtrado y aprobación/desaprobación de comentarios |
+| `/admin/usuarios` | `admin.usuarios.*` | Gestión de usuarios y estados |
+| `/admin/perfiles` | `admin.perfiles.*` | Gestión de perfiles y secciones habilitadas |
